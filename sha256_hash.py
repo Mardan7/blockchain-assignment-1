@@ -50,17 +50,6 @@ def pad_message(data):
     return padded
 
 
-if __name__ == "__main__":
-    result = pad_message(b"abc")
-    assert len(result) == 64
-    assert result[-1] == 24
-
-    result_56 = pad_message(b"a" * 56)
-    assert len(result_56) == 128
-
-    print("All padding checks passed.")
-
-
 def split_into_blocks(padded):
     blocks = []
     position = 0
@@ -162,6 +151,43 @@ def compress(H, W):
 
     return new_H
 
+def sha256(data):
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+
+    padded = pad_message(data)
+    blocks = split_into_blocks(padded)
+
+    H = H_INIT.copy()
+
+    for block in blocks:
+        W = message_schedule(block)
+        H = compress(H, W)
+
+    result = ""
+
+    for word in H:
+        result += "%08x" % word
+
+    return result
+
+def avalanche(text1, text2):
+    hash1 = sha256(text1)
+    hash2 = sha256(text2)
+
+    number1 = int(hash1, 16)
+    number2 = int(hash2, 16)
+
+    difference = number1 ^ number2
+
+    count = 0
+
+    while difference > 0:
+        count += difference & 1
+        difference = difference >> 1
+
+    return count
+
 
 if __name__ == "__main__":
     padded = pad_message(b"abc")
@@ -199,5 +225,41 @@ if __name__ == "__main__":
 
     assert hash_result == expected
     print("Step 3 passed!")
+    
+    assert sha256("") == (
+        "e3b0c44298fc1c149afbf4c8996fb924"
+        "27ae41e4649b934ca495991b7852b855"
+    )
+
+    
+    assert sha256("abc") == (
+        "ba7816bf8f01cfea414140de5dae2223"
+        "b00361a396177a9cb410ff61f20015ad"
+    )
+
+    
+    import hashlib
+
+    text_56 = "a" * 56
+
+    assert sha256(text_56) == hashlib.sha256(
+        text_56.encode("utf-8")
+    ).hexdigest()
+
+    
+    text_long = "Hello, this is a longer SHA-256 test message!"
+
+    assert sha256(text_long) == hashlib.sha256(
+        text_long.encode("utf-8")
+    ).hexdigest()
+
+    
+    difference = avalanche("abc", "abd")
+
+    print("Different bits:", difference)
+
+    assert 100 <= difference <= 155
+
+    print("All Step 4 tests passed!")
 
 
