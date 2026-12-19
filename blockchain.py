@@ -96,7 +96,7 @@ def mine_block(path, miner):
         "records": records
     }
 
-    # Step 5: Proof of Work
+    
     while True:
         current_hash = block_hash(block)
 
@@ -105,7 +105,7 @@ def mine_block(path, miner):
 
         block["nonce"] += 1
 
-    # Step 6: Save block
+   
     block["hash"] = current_hash
 
     data["blocks"].append(block)
@@ -122,3 +122,41 @@ def mine_block(path, miner):
     print("Block hash:", block["hash"])
 
     return block
+
+def verify_chain(path):
+    # Load the latest blockchain
+    data = load_chain(path)
+    blocks = data["blocks"]
+
+    for i in range(len(blocks)):
+        block = blocks[i]
+
+        # Step 1: Check block number
+        if block["number"] != i:
+            return "Block " + str(i) + ": wrong block number"
+
+        # Check previous hash
+        if i > 0:
+            previous_block = blocks[i - 1]
+
+            if block["previous_hash"] != previous_block["hash"]:
+                return "Block " + str(i) + ": wrong previous hash"
+
+        # Step 2: Check Merkle root
+        calculated_root = merkle_root(block["records"])
+
+        if calculated_root != block["merkle_root"]:
+            return "Block " + str(i) + ": wrong Merkle root"
+
+        # Step 3: Check block hash
+        calculated_hash = block_hash(block)
+
+        if calculated_hash != block["hash"]:
+            return "Block " + str(i) + ": wrong block hash"
+
+        # Step 4: Check Proof of Work
+        if i > 0:
+            if not block["hash"].startswith("00"):
+                return "Block " + str(i) + ": hash does not start with 00"
+
+    return "Blockchain is valid"

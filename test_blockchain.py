@@ -1,5 +1,7 @@
 import os
+import json
 
+from blockchain import verify_chain
 from blockchain import block_hash, create_genesis, header_string, load_chain, add_record, get_pending
 
 
@@ -155,3 +157,110 @@ print("Test 4 passed: Reward only")
 os.remove(TEST_FILE)
 
 print("\nAll mining tests passed!")
+
+# Test 1: Valid blockchain
+TEST_FILE = "test_verify.json"
+
+if os.path.exists(TEST_FILE):
+    os.remove(TEST_FILE)
+
+load_chain(TEST_FILE)
+
+add_record(TEST_FILE, "Alice -> Bob: 30")
+block1 = mine_block(TEST_FILE, "Miner1")
+
+add_record(TEST_FILE, "Bob -> Charlie: 20")
+block2 = mine_block(TEST_FILE, "Miner2")
+
+assert verify_chain(TEST_FILE) == "Blockchain is valid"
+
+print("Test 1 passed: Valid blockchain")
+
+
+# Test 2: Wrong Merkle root
+with open(TEST_FILE, "r", encoding="utf-8") as file:
+    data = json.load(file)
+
+data["blocks"][1]["records"][1] = "Changed record"
+
+with open(TEST_FILE, "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=4)
+
+assert verify_chain(TEST_FILE) == "Block 1: wrong Merkle root"
+
+print("Test 2 passed: Wrong Merkle root")
+
+
+# Test 3: Wrong block hash
+with open(TEST_FILE, "r", encoding="utf-8") as file:
+    data = json.load(file)
+
+data["blocks"][1]["records"][1] = "Alice -> Bob: 30"
+data["blocks"][2]["miner"] = "ChangedMiner"
+
+with open(TEST_FILE, "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=4)
+
+assert verify_chain(TEST_FILE) == "Block 2: wrong block hash"
+
+print("Test 3 passed: Wrong block hash")
+
+
+# Test 4: Wrong previous hash
+with open(TEST_FILE, "r", encoding="utf-8") as file:
+    data = json.load(file)
+
+data["blocks"][2]["miner"] = "Miner2"
+data["blocks"][2]["previous_hash"] = "123456789"
+
+with open(TEST_FILE, "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=4)
+
+assert verify_chain(TEST_FILE) == "Block 2: wrong previous hash"
+
+print("Test 4 passed: Wrong previous hash")
+
+
+# Test 5: Wrong Proof of Work hash
+with open(TEST_FILE, "r", encoding="utf-8") as file:
+    data = json.load(file)
+
+data["blocks"][2]["previous_hash"] = data["blocks"][1]["hash"]
+data["blocks"][1]["hash"] = "123456789"
+
+with open(TEST_FILE, "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=4)
+
+assert verify_chain(TEST_FILE) == "Block 1: wrong block hash"
+
+print("Test 5 passed: Wrong block hash detected")
+
+# Test 6: Wrong Proof of Work
+
+with open(TEST_FILE, "r", encoding="utf-8") as file:
+    data = json.load(file)
+
+block = data["blocks"][1]
+
+# Find a nonce that produces a valid hash without "00"
+while True:
+    block["nonce"] += 1
+    new_hash = block_hash(block)
+
+    if not new_hash.startswith("00"):
+        break
+
+# Save the correctly calculated hash
+block["hash"] = new_hash
+
+with open(TEST_FILE, "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=4)
+
+assert verify_chain(TEST_FILE) == "Block 1: hash does not start with 00"
+
+print("Test 6 passed: Wrong Proof of Work detected")
+
+# Cleanup
+os.remove(TEST_FILE)
+
+print("\nAll verification tests passed!")
