@@ -1,4 +1,4 @@
-from merkle import merkle_root
+from merkle import merkle_proof, merkle_root, verify_proof
 from sha256_hash import sha256
 
 
@@ -37,3 +37,57 @@ except ValueError:
 
 
 print("\nAll Merkle tests passed!")
+
+
+# Test 5: Proof for three records
+records = ["a", "b", "c"]
+root = merkle_root(records)
+
+for i in range(3):
+    proof = merkle_proof(records, i)
+
+    assert verify_proof(records[i], proof, root) == True
+
+print("Test 5 passed: Proof for all three records")
+
+
+# Test 6: Check proof for record "c"
+proof_c = merkle_proof(records, 2)
+
+pair_ab = sha256(sha256("a") + sha256("b"))
+
+assert proof_c[0] == ("right", sha256("c"))
+assert proof_c[1] == ("left", pair_ab)
+
+print("Test 6 passed: Correct proof for record c")
+
+
+proof = merkle_proof(records, 2)
+
+assert verify_proof("x", proof, root) == False
+
+print("Test 7 passed: Modified record rejected")
+
+
+# Test 8: Five and seven records
+for count in [5, 7]:
+    test_records = []
+
+    for i in range(count):
+        test_records.append("record" + str(i))
+
+    test_root = merkle_root(test_records)
+
+    for i in range(count):
+        proof = merkle_proof(test_records, i)
+
+        assert verify_proof(
+            test_records[i],
+            proof,
+            test_root
+        ) == True
+
+print("Test 8 passed: Five and seven records")
+
+
+print("\nAll Merkle proof tests passed!")
