@@ -71,3 +71,54 @@ def get_pending(path):
     data = load_chain(path)
 
     return data["pending"]
+
+def mine_block(path, miner):
+    # Step 1: Load latest chain
+    data = load_chain(path)
+
+    # Step 2: Create records
+    records = ["reward -> " + miner + ": 50"]
+    records.extend(data["pending"])
+
+    # Step 3: Calculate Merkle root
+    root = merkle_root(records)
+
+    # Step 4: Create block header
+    previous_block = data["blocks"][-1]
+
+    block = {
+        "number": len(data["blocks"]),
+        "time": int(time.time()),
+        "previous_hash": previous_block["hash"],
+        "merkle_root": root,
+        "miner": miner,
+        "nonce": 0,
+        "records": records
+    }
+
+    # Step 5: Proof of Work
+    while True:
+        current_hash = block_hash(block)
+
+        if current_hash.startswith("00"):
+            break
+
+        block["nonce"] += 1
+
+    # Step 6: Save block
+    block["hash"] = current_hash
+
+    data["blocks"].append(block)
+    data["pending"] = []
+
+    save_chain(path, data)
+
+    # Step 7: Display results
+    print("Block mined!")
+    print("Block number:", block["number"])
+    print("Records:", len(block["records"]))
+    print("Merkle root:", block["merkle_root"])
+    print("Nonce:", block["nonce"])
+    print("Block hash:", block["hash"])
+
+    return block

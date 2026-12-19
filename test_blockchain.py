@@ -91,3 +91,67 @@ print("Test 4 passed: Hash changes after modification")
 
 
 print("\nAll blockchain tests passed!")
+
+
+
+import os
+
+from blockchain import (
+    load_chain,
+    add_record,
+    mine_block
+)
+
+
+TEST_FILE = "test_mining.json"
+
+if os.path.exists(TEST_FILE):
+    os.remove(TEST_FILE)
+
+
+
+load_chain(TEST_FILE)
+
+add_record(TEST_FILE, "Alice -> Bob: 30")
+add_record(TEST_FILE, "Bob -> Charlie: 20")
+add_record(TEST_FILE, "Charlie -> David: 10")
+
+
+block1 = mine_block(TEST_FILE, "Miner1")
+
+assert block1["number"] == 1
+assert block1["hash"].startswith("00")
+assert len(block1["records"]) == 4
+assert block1["previous_hash"] == load_chain(TEST_FILE)["blocks"][0]["hash"]
+
+print("Test 1 passed: First block mined")
+
+
+
+data = load_chain(TEST_FILE)
+
+assert data["pending"] == []
+
+print("Test 2 passed: Pending cleared")
+
+
+
+block2 = mine_block(TEST_FILE, "Miner2")
+
+assert block2["number"] == 2
+assert block2["hash"].startswith("00")
+assert block2["previous_hash"] == block1["hash"]
+
+print("Test 3 passed: Second block linked")
+
+
+assert len(block2["records"]) == 1
+assert block2["records"][0] == "reward -> Miner2: 50"
+
+print("Test 4 passed: Reward only")
+
+
+# Cleanup
+os.remove(TEST_FILE)
+
+print("\nAll mining tests passed!")
