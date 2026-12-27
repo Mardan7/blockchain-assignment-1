@@ -81,3 +81,9 @@
 ---
 
 ChatGPT использовался для объяснения тем, помощи с пониманием заданий и поиска ошибок во время разработки.
+## Assignment 2 — Codex (2026-12-28)
+
+- Request: review the provided Assignment 2 requirements and continue in the existing Assignment 1 repository.
+- Repository inspected: `Mardan7/blockchain-assignment-1`; work started on branch `assignment-2`, based on the completed `assignment-1` commit.
+- No implementation code was generated in this interaction. The course rules prohibit AI-written code for Tasks 1–2 and limit AI-written code for Tasks 3–6 to 40% of each task's code lines, and Task 7/tests to 70%.
+- Next implementation work must reuse the Assignment 1 SHA-256 and Merkle modules; the new Assignment 2 chain must be stored separately from the Assignment 1 chain.
