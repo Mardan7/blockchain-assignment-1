@@ -36,7 +36,7 @@ def create_genesis(account):
             "timestamp": 0, "transactions": [tx], "reward": 0, "public_key": account["public_key"], "merkle_root": root,
             "signature": "genesis", "hash": sha256(_block_payload({"number": 0,
             "previous_hash": "0" * 64, "validator": address, "timestamp": 0,
-            "transactions": [tx], "reward": 0}))}
+            "transactions": [tx], "reward": 0, "public_key": account["public_key"]}))}
 
 
 def create_block(chain, transactions, validator_account):
