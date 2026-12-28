@@ -1,4 +1,4 @@
-﻿"""Transaction schema, canonical signing payload, and UTXO validation. # gen"""
+"""Transaction schema, canonical signing payload, and UTXO validation. # gen"""
 import json
 from task2_signature import sign_synthetic, verify_synthetic
 
@@ -29,17 +29,28 @@ def validate_transaction(tx, utxo, pending=()):
     pending_spends = {item for p in pending for item in p.get("inputs", []) if p.get("id") != tx["id"]}
     if any(item in pending_spends for item in inputs):
         return False, "double spend in pending pool"
+    try:
+        public = tuple(tx["public_key"])
+        owner = __import__("sha256_hash").sha256(f"{public[0]}:{public[1]}")
+    except (TypeError, IndexError):
+        return False, "invalid public key"
+    if not verify_synthetic(canonical_payload(tx), tx["signature"], public):
+        return False, "bad signature"
+    if tx["type"] == "faucet":
+        if inputs or tx["id"] != "faucet:" + owner or tx["id"] in utxo:
+            return False, "invalid or repeated faucet"
+        if len(outputs) != 1 or outputs[0].get("owner") != owner or outputs[0].get("amount") != 100:
+            return False, "faucet must issue 100 coins to signer"
+        if outputs[0].get("locked", False):
+            return False, "faucet output must be available"
+        return True, "valid faucet"
     if not inputs:
         return False, "transaction requires inputs"
     if any(item not in utxo for item in inputs):
         return False, "missing or spent input"
-    public = tuple(tx["public_key"])
-    owner = __import__("sha256_hash").sha256(f"{public[0]}:{public[1]}")
     spent = [utxo[item] for item in inputs]
     if any(item["owner"] != owner for item in spent):
         return False, "wrong input owner"
-    if not verify_synthetic(canonical_payload(tx), tx["signature"], public):
-        return False, "bad signature"
     if tx["type"] == "unstake" and any(not item.get("locked", False) for item in spent):
         return False, "unstake requires locked inputs"
     if tx["type"] != "unstake" and any(item.get("locked", False) for item in spent):
