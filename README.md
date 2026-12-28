@@ -1,113 +1,49 @@
-# My Blockchain
+# Blockchain Assignment 2
 
-A simple educational blockchain project developed in Python. It includes a manual SHA-256 implementation, a Merkle tree, block creation, Proof of Work mining, blockchain verification, and a console client.
+## Learning-project warning
 
-## 1. ⚠ Warning
+This repository is an educational project. Do not use it to store real funds or private keys.
 
-**This project is for learning purposes only.**
+## AI-written modules
 
-- The code is simplified and has not been professionally audited.
-- Never use this project with real money or real-world data.
-- This project is not intended for production use.
+Assignment 2 modules and tests authored by Codex: `task1_rsa.py`, `task2_signature.py`, `task3_wallet.py`, `task4_transactions.py`, `task5_pos.py`, `task6_verify.py`, `task7_cli.py`, and `test_assignment2.py`.
 
-### AI Assistance
+Chosen asymmetric algorithm: RSA.
 
-ChatGPT was used only as a learning assistant to explain programming concepts, algorithms, and project requirements.
+Assignment 2 adds an educational RSA wallet and proof of stake chain in separate task modules. Assignment 1 hash and Merkle implementations are imported directly and remain unchanged.
 
-- **Task 1 — SHA-256:** The algorithm and implementation code were written by the student. ChatGPT only explained the SHA-256 algorithm.
-- **Tasks 2–5:** The implementation code was written by the student. ChatGPT helped explain the concepts and answer questions.
-- **Task 6 — Console Client:** The implementation code was written by the student. ChatGPT helped explain the required functionality.
-- **Tests:** The test code was written by the student. ChatGPT helped explain testing concepts and errors.
+## Run
 
-No AI-generated code was included in the submitted implementation.
+Requires Python 3.13 or newer.
 
-## 2. Hash Algorithm
-
-The project uses the **SHA-256 cryptographic hash algorithm**.
-
-SHA-256 was implemented manually from scratch in Python without using external hashing libraries in the implementation.
-
-The implementation was tested with:
-
-- Empty string (`""`).
-- `"abc"`.
-- A 56-character input.
-- An input longer than 64 characters.
-
-The results were compared with Python's `hashlib.sha256` implementation in the test code.
-
-## 3. Project Structure
-
-| File | Description |
-|---|---|
-| `sha256_hash.py` | Manual SHA-256 implementation and hashing functions. |
-| `merkle.py` | Merkle tree functions: `merkle_root`, `merkle_proof`, and `verify_proof`. |
-| `blockchain.py` | Block creation, shared JSON storage, mining, and blockchain verification. |
-| `main.py` | Console client for interacting with the blockchain. |
-| `test_*.py` | Tests for SHA-256, Merkle tree, and blockchain functionality. |
-| `PROMPTS.md` | Documentation of AI assistance and learning prompts. |
-| `report/` | Project report and screenshots. |
-| `chain.json` | Shared blockchain data file created automatically. |
-
-### Generated and Artificial Suffixes
-
-No classes, modules, or functions use the `_generated` or `_artificial` suffixes.
-
-## 4. How to Run
-
-### Requirements
-
-- Python 3.14.
-
-### Start the first miner
-
-```bash
-python main.py Miner1
+```powershell
+python task7_cli.py
 ```
 
-### Start the second miner
+Use the console menu to create accounts, send coins, stake, unstake, create blocks, inspect blocks, find a transaction, and verify the chain. A new account receives a signed 100 coin faucet transaction; the coins become spendable after a validator includes it in a block. Validator accounts need locked stake to be selected. The first run creates a local genesis wallet and chain.
 
-Open another terminal in the same project directory:
+The local files `wallets.json` and `assignment2_chain.json` are ignored by Git. Wallets contain RSA private keys and are for this educational project only.
 
-```bash
-python main.py Miner2
+## Task modules
+
+- `task1_rsa.py`: modular arithmetic, Miller Rabin, RSA key generation, encryption and decryption.
+- `task2_signature.py`: SHA-256-based RSA signature demo.
+- `task3_wallet.py`: local accounts, faucet helper, and available/locked UTXO balances.
+- `task4_transactions.py`: canonical transaction payloads and UTXO validation.
+- `task5_pos.py`: deterministic stake-weighted validators, block signatures, rewards, genesis, and 100 block experiment.
+- `task6_verify.py`: chain replay, supply checks, and four tampering examples.
+- `task7_cli.py`: console wallet and explorer.
+
+## Tests and experiment
+
+```powershell
+python -m unittest test_assignment2 -v
 ```
 
-Both clients use the same `chain.json` file to share blockchain data.
+The stake experiment can be run from Python with `stake_experiment(account, 100)` after creating an account using `task3_wallet.create_account`. It reports the number of produced blocks and the final UTXO supply.
 
-### Run Tests
+## Limitations
 
-Run each test file separately:
+This is a learning implementation. It uses textbook RSA signatures without padding, stores private keys as local JSON, and has no network or production-grade persistence. Do not use it for real funds.
 
-```bash
-python test_blockchain.py
-```
-
-```bash
-python test_shared.py
-```
-
-Other test files can be executed using:
-
-```bash
-python test_filename.py
-```
-
-Replace `test_filename.py` with the actual test filename.
-
-## 5. Who Wrote What
-
-The project was developed by **Mardan Khalilov**.
-
-All project implementation code was written by the student, including the SHA-256 algorithm, Merkle tree, blockchain functionality, mining, verification, console client, and tests.
-
-ChatGPT was used as a learning assistant to explain concepts, clarify requirements, and help understand programming errors.
-
-## 6. Known Limitations
-
-- The blockchain does not implement digital signatures or balance verification.
-- The application works locally using a shared JSON file. Network communication is not implemented.
-- Two clients should not mine simultaneously because simultaneous file updates may cause data conflicts.
-- Proof of Work difficulty is fixed at two leading hexadecimal zeros (`00`).
-- A corrupted or invalid `chain.json` file can cause an error when loading the blockchain.
-- The SHA-256 and Merkle tree implementations are educational and are not optimized for production use.
+<!-- [AI] -->
