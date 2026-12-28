@@ -1,4 +1,4 @@
-﻿"""Console wallet and explorer. # va_"""
+"""Console wallet and explorer. # va_"""
 import json
 import time
 from pathlib import Path
@@ -71,7 +71,11 @@ def main():
             if choice == "1":
                 name = input("New account: ").strip()
                 account = create_account(name)
-                print("Created", account["address"], "; faucet is 100 coins (added as a transaction soon).")
+                faucet_tx = make_transaction("faucet", [],
+                    [{"owner": account["address"], "amount": 100, "locked": False}],
+                    "faucet grant", int(time.time()), get_account(name), "faucet:" + account["address"])
+                chain.setdefault("pending", []).append(faucet_tx)
+                print("Created", account["address"], "; faucet 100 coins is waiting for a block.")
             elif choice == "2":
                 name, account = _account_choice()
                 va_screen("Balance", str(balance(account["address"], chain["utxo"])))
