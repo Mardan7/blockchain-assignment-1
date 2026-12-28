@@ -1,4 +1,14 @@
-﻿# Blockchain Assignment 2
+# Blockchain Assignment 2
+
+## Learning-project warning
+
+This repository is an educational project. Do not use it to store real funds or private keys.
+
+## AI-written modules
+
+Assignment 2 modules and tests authored by Codex: `task1_rsa.py`, `task2_signature.py`, `task3_wallet.py`, `task4_transactions.py`, `task5_pos.py`, `task6_verify.py`, `task7_cli.py`, and `test_assignment2.py`.
+
+Chosen asymmetric algorithm: RSA.
 
 Assignment 2 adds an educational RSA wallet and proof of stake chain in separate task modules. Assignment 1 hash and Merkle implementations are imported directly and remain unchanged.
 

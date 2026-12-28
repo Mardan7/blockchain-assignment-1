@@ -85,5 +85,5 @@ ChatGPT использовался для объяснения тем, помо�
 
 - Request: review the provided Assignment 2 requirements and continue in the existing Assignment 1 repository.
 - Repository inspected: `Mardan7/blockchain-assignment-1`; work started on branch `assignment-2`, based on the completed `assignment-1` commit.
-- No implementation code was generated in this interaction. The course rules prohibit AI-written code for Tasks 1–2 and limit AI-written code for Tasks 3–6 to 40% of each task's code lines, and Task 7/tests to 70%.
-- Next implementation work must reuse the Assignment 1 SHA-256 and Merkle modules; the new Assignment 2 chain must be stored separately from the Assignment 1 chain.
+- The user supplied the detailed seven-task Assignment 2 implementation request in this chat. Codex generated or modified the Assignment 2 task modules, tests, README updates, and report skeleton; exact task commit hashes are recorded in `report/draft-2.md`.
+- The implementation imports the Assignment 1 SHA-256 and Merkle modules, which remain unchanged, and stores Assignment 2 chain data separately.
