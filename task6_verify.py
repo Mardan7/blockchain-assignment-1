@@ -1,4 +1,4 @@
-﻿"""Replay and verify a proof of stake chain, with attack-copy helpers. # llm"""
+"""Replay and verify a proof of stake chain, with attack-copy helpers. # llm"""
 import copy
 from merkle import merkle_root
 from sha256_hash import sha256
@@ -22,6 +22,9 @@ def verify_chain(chain):
     utxo = {"genesis:0": dict(tx["outputs"][0])}
     if genesis.get("merkle_root") != merkle_root([canonical_payload(tx)]):
         return "Block 0: wrong Merkle root"
+    genesis_payload = _block_payload(genesis)
+    if genesis.get("hash") != sha256(genesis_payload):
+        return "Block 0: wrong block hash"
     supply = 50
     for number, block in enumerate(blocks[1:], 1):
         if block.get("number") != number:
@@ -54,6 +57,8 @@ def verify_chain(chain):
             if not valid:
                 return f"Block {number}: {reason}"
             apply_transaction(tx, utxo)
+            if tx["type"] == "faucet":
+                supply += 100
         if block.get("reward") != 10:
             return f"Block {number}: wrong reward"
         utxo[f"reward:{number}"] = {"owner": expected, "amount": 10, "locked": False}
