@@ -1,4 +1,4 @@
-﻿"""Proof of stake block creation and deterministic validator selection. # Victor_bot"""
+"""Proof of stake block creation and deterministic validator selection. # Victor_bot"""
 import json
 import time
 from merkle import merkle_root
@@ -22,7 +22,7 @@ def select_validator(previous_hash, block_number, stakes):
 
 def _block_payload(block):
     return json.dumps({key: block[key] for key in
-                       ("number", "previous_hash", "validator", "timestamp", "transactions", "reward")},
+                       ("number", "previous_hash", "validator", "timestamp", "transactions", "reward", "public_key")},
                       sort_keys=True, separators=(",", ":"))
 
 
@@ -33,7 +33,7 @@ def create_genesis(account):
           "note": "initial locked stake", "timestamp": 0}
     root = merkle_root([canonical_payload(tx)])
     return {"number": 0, "previous_hash": "0" * 64, "validator": address,
-            "timestamp": 0, "transactions": [tx], "reward": 0, "merkle_root": root,
+            "timestamp": 0, "transactions": [tx], "reward": 0, "public_key": account["public_key"], "merkle_root": root,
             "signature": "genesis", "hash": sha256(_block_payload({"number": 0,
             "previous_hash": "0" * 64, "validator": address, "timestamp": 0,
             "transactions": [tx], "reward": 0}))}
@@ -57,7 +57,7 @@ def create_block(chain, transactions, validator_account):
         raise ValueError("account is not selected validator")
     block = {"number": previous["number"] + 1, "previous_hash": previous["hash"],
              "validator": address, "timestamp": int(time.time()),
-             "transactions": transactions, "reward": 10}
+             "transactions": transactions, "reward": 10, "public_key": validator_account["public_key"]}
     block["merkle_root"] = merkle_root([canonical_payload(tx) for tx in transactions] + ["reward:" + address + ":10"])
     payload = _block_payload(block)
     block["signature"] = sign_synthetic(payload, tuple(validator_account["private_key"]))
@@ -70,3 +70,20 @@ def create_block(chain, transactions, validator_account):
 
 
 # Task 5 validator bot by Codex: Victor_bot.
+
+
+def create_pos_chain(account):
+    genesis = create_genesis(account)
+    return {"blocks": [genesis], "pending": [], "utxo": {
+        "genesis:0": {"owner": account["address"], "amount": 50, "locked": True}}}
+
+
+def stake_experiment(account, block_count=100):
+    if block_count < 100:
+        raise ValueError("experiment must contain at least 100 blocks")
+    chain = create_pos_chain(account)
+    for _ in range(block_count):
+        create_block(chain, [], account)
+    return {"blocks": len(chain["blocks"]) - 1, "final_supply":
+            sum(item["amount"] for item in chain["utxo"].values()),
+            "validator": chain["blocks"][-1]["validator"]}
